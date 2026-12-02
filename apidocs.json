@@ -7976,7 +7976,7 @@
     },
     "/v1/commitments/purchaseplans/{planId}": {
       "get": {
-        "summary": "WORK-IN-PROGRESS: Retrieves full details of a specific purchase plan of a company.\nIncludes the basic info, detailed metrics, commitment line items, covered infrastructure resource matches, and audit history.",
+        "summary": "WORK-IN-PROGRESS: Retrieves full details of a specific purchase plan of a company.\nIncludes the basic info, detailed metrics, commitment line items, covered infrastructure resource matches, and audit history.\nRipple callers must pass companyId as a query parameter.",
         "operationId": "GuaranteedCommitments_GetPurchasePlansDetails",
         "responses": {
           "200": {
@@ -7995,8 +7995,16 @@
         "parameters": [
           {
             "name": "planId",
+            "description": "Required. The purchase plan ID to return details for.",
             "in": "path",
             "required": true,
+            "type": "string"
+          },
+          {
+            "name": "companyId",
+            "description": "The billing group (company) that owns the plan. Required for Ripple callers;\nignored for Wave callers, whose billing group comes from their login.",
+            "in": "query",
+            "required": false,
             "type": "string"
           }
         ],

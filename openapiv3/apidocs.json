@@ -10184,13 +10184,22 @@
         "tags": [
           "GuaranteedCommitments"
         ],
-        "summary": "WORK-IN-PROGRESS: Retrieves full details of a specific purchase plan of a company.\nIncludes the basic info, detailed metrics, commitment line items, covered infrastructure resource matches, and audit history.",
+        "summary": "WORK-IN-PROGRESS: Retrieves full details of a specific purchase plan of a company.\nIncludes the basic info, detailed metrics, commitment line items, covered infrastructure resource matches, and audit history.\nRipple callers must pass companyId as a query parameter.",
         "operationId": "GuaranteedCommitments_GetPurchasePlansDetails",
         "parameters": [
           {
             "name": "planId",
             "in": "path",
+            "description": "Required. The purchase plan ID to return details for.",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "description": "The billing group (company) that owns the plan. Required for Ripple callers;\nignored for Wave callers, whose billing group comes from their login.",
             "schema": {
               "type": "string"
             }
