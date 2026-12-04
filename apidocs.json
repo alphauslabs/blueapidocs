@@ -22138,7 +22138,7 @@
     "/v1/{vendor}/payers": {
       "get": {
         "summary": "Lists vendor payer accounts.",
-        "description": "For AWS, these are management accounts (formerly known as master or payer accounts); for Azure, these are subscriptions, for GCP, these are projects.",
+        "description": "For AWS, these are management accounts (formerly known as master or payer accounts); for Azure, these are subscriptions, for GCP, these are projects.\n\nFor Ripple AWS payers, each account's `metadata` includes the key `closedMonth`: the `YYYY-MM` month the\npayer is closed from (see UpdatePayerAccount), or an empty string if the payer is open.",
         "operationId": "Cost_ListPayerAccounts",
         "responses": {
           "200": {
@@ -25613,11 +25613,15 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "Optional. Preferred account name, defaults to id if not provided."
+          "description": "Optional. Preferred account name. If not provided, it is set to id, unless the request\nsets only `closedMonth`, in which case the current name is kept."
         },
         "curType": {
           "type": "string",
-          "description": "Optional. Valid values are `legacy` and `2.0` for now. Defaults to `legacy` if not provided.\nOnly applicable if vendor is set to `aws`. Do not provide if `gcp` or `azure`."
+          "description": "Optional. Valid values are `legacy` and `2.0` for now. If not provided, it is set to `legacy`,\nunless the request sets only `closedMonth`, in which case the current CUR type is kept.\nOnly applicable if vendor is set to `aws`. Do not provide if `gcp` or `azure`."
+        },
+        "closedMonth": {
+          "type": "string",
+          "description": "Optional. Ripple only, and only applicable if vendor is set to `aws`. Marks the payer as closed from a\nmonth, in `YYYY-MM` format: the month the account was closed or left the organization.\nFrom that month on, the payer is skipped when the `@invoicecomplete` calculation schedule\nchecks invoice IDs; earlier months are still checked. The payer stays registered and in\nits billing groups. Set to an empty string to reopen the payer. When not set, the stored\nvalue is left unchanged. A request that sets only `closedMonth` (no `name` or `curType`)\nupdates only this value and keeps the payer's name and CUR type. If the request also sets\n`name` or `curType`, whichever of the two is left out gets its default (id or `legacy`)."
         }
       }
     },
