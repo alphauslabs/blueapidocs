@@ -2651,6 +2651,7 @@
         "summary": "WORK-IN-PROGRESS: Send an email reset code",
         "operationId": "Iam_SendRipplePasswordResetCode",
         "requestBody": {
+          "description": "Request message for ripple account password recovery.\n\nSet exactly one of `email` (root user) or `username` (sub-user); otherwise the call\nreturns `InvalidArgument`. The response never reveals whether an account exists: an\nunknown, SSO-only or throttled request returns the same empty success as a real one.\nReturns `Unimplemented` while self-service recovery is switched off.",
           "content": {
             "application/json": {
               "schema": {
@@ -2693,6 +2694,7 @@
         "summary": "WORK-IN-PROGRESS: Reset ripple password using code from email",
         "operationId": "Iam_ResetRipplePassword",
         "requestBody": {
+          "description": "Request message for resetting ripple password.\n\nStatus codes: `InvalidArgument` for a malformed request or a password that fails the\nshared password policy; `FailedPrecondition` for a wrong, expired or used code;\n`ResourceExhausted` when rate limited; `Unimplemented` while self-service recovery is\nswitched off.",
           "content": {
             "application/json": {
               "schema": {
@@ -54896,18 +54898,30 @@
         }
       },
       "v1ResetRipplePasswordRequest": {
-        "title": "Request message for resetting ripple password",
         "type": "object",
         "properties": {
           "resetCode": {
-            "title": "Required. Reset code from email",
-            "type": "string"
+            "type": "string",
+            "description": "Required. The 6-digit reset code from the email."
           },
           "newPassword": {
-            "title": "Required. Atleast 8 characters",
-            "type": "string"
+            "type": "string",
+            "description": "Required. The new password. Must follow the shared password policy."
+          },
+          "email": {
+            "type": "string",
+            "description": "Root user: the email the code was requested with."
+          },
+          "username": {
+            "type": "string",
+            "description": "Sub-user: the username the code was requested with. Set exactly one of `email` or `username`."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional. Language of the password-changed notification email: `en` or `ja`; anything\nelse is treated as `ja`."
           }
-        }
+        },
+        "description": "Request message for resetting ripple password.\n\nStatus codes: `InvalidArgument` for a malformed request or a password that fails the\nshared password policy; `FailedPrecondition` for a wrong, expired or used code;\n`ResourceExhausted` when rate limited; `Unimplemented` while self-service recovery is\nswitched off."
       },
       "v1ResetRipplePasswordResponse": {
         "type": "object",
@@ -55164,14 +55178,22 @@
         }
       },
       "v1SendRipplePasswordResetCodeRequest": {
-        "title": "Request message for ripple account password recovery",
         "type": "object",
         "properties": {
           "email": {
-            "title": "Required. Ripple account email address",
-            "type": "string"
+            "type": "string",
+            "description": "Root user email address."
+          },
+          "username": {
+            "type": "string",
+            "description": "Sub-user username. Set exactly one of `email` (root user) or `username` (sub-user).\nThe code is sent to the email stored on the account."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional. Language of the reset-code email: `en` or `ja`; anything else is treated as `ja`."
           }
-        }
+        },
+        "description": "Request message for ripple account password recovery.\n\nSet exactly one of `email` (root user) or `username` (sub-user); otherwise the call\nreturns `InvalidArgument`. The response never reveals whether an account exists: an\nunknown, SSO-only or throttled request returns the same empty success as a real one.\nReturns `Unimplemented` while self-service recovery is switched off."
       },
       "v1SendSPToPurchaseDetailsNotificationsRequest": {
         "type": "object",
