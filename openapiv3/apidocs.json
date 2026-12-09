@@ -26170,6 +26170,66 @@
         }
       }
     },
+    "/v1/{vendor}/billinggroupexchangerates": {
+      "get": {
+        "tags": [
+          "Cost"
+        ],
+        "summary": "Wave only. Lists, for each billing group the caller can see, the exchange rate\nof each month's invoice, plus the market rate for each month. Read-only.\nThe caller must be a Wave root user or a Wave access-group user; Ripple tokens get PermissionDenied.\nSupported vendors: \"aws\", \"gcp\". Other vendors return Unimplemented.\nThe range is at most 12 months; `start_month` must be 2019-10 or later and `end_month` must not\nbe later than the current month (UTC). Invalid ranges return InvalidArgument.\nAmounts are never returned.",
+        "operationId": "Cost_ListBillingGroupExchangeRates",
+        "parameters": [
+          {
+            "name": "vendor",
+            "in": "path",
+            "description": "Required. Bound from the URL path. Accepted values: \"aws\", \"gcp\".",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startMonth",
+            "in": "query",
+            "description": "Required. First month of the range, in YYYY-MM format. 2019-10 or later.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endMonth",
+            "in": "query",
+            "description": "Required. Last month of the range, in YYYY-MM format. Not later than the current month (UTC),\nnot earlier than `start_month`, and at most 12 months including both ends.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v1ListBillingGroupExchangeRatesResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rpcStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/{vendor}/billinggroups/children/{internalId}/customizedBillingService": {
       "get": {
         "tags": [
@@ -43632,6 +43692,40 @@
           }
         }
       },
+      "v1BillingGroupExchangeRates": {
+        "type": "object",
+        "properties": {
+          "billingInternalId": {
+            "type": "string",
+            "description": "The billing group's internal ID (Ripple company ID).",
+            "readOnly": true
+          },
+          "billingGroupId": {
+            "type": "string",
+            "description": "The billing group ID, from the billing group's latest invoice.",
+            "readOnly": true
+          },
+          "billingGroupName": {
+            "type": "string",
+            "description": "The billing group name, from the billing group's latest invoice.",
+            "readOnly": true
+          },
+          "latestInvoiceCurrency": {
+            "type": "string",
+            "description": "Upper-case ISO 4217 code of the currency of the billing group's latest invoice of the vendor,\nsearched from the current month backward (the 24 months before it and the requested range),\nfor example \"JPY\" or \"USD\".",
+            "readOnly": true
+          },
+          "months": {
+            "type": "array",
+            "description": "One entry per requested month, in ascending order.",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/v1MonthlyInvoiceRate"
+            }
+          }
+        },
+        "description": "The invoice exchange rates of one billing group."
+      },
       "v1BillingGroupInvoiceSettings": {
         "type": "object",
         "properties": {
@@ -48244,6 +48338,16 @@
           }
         }
       },
+      "v1ExchangeRateScope": {
+        "type": "string",
+        "description": "Which billing groups a ListBillingGroupExchangeRates response covers.\n\n - EXCHANGE_RATE_SCOPE_UNSPECIFIED: Not used in responses.\n - EXCHANGE_RATE_SCOPE_COMPANY: Every billing group of the caller's company.\n - EXCHANGE_RATE_SCOPE_ACCESS_GROUP: Only the billing groups of the caller's access group.",
+        "default": "EXCHANGE_RATE_SCOPE_UNSPECIFIED",
+        "enum": [
+          "EXCHANGE_RATE_SCOPE_UNSPECIFIED",
+          "EXCHANGE_RATE_SCOPE_COMPANY",
+          "EXCHANGE_RATE_SCOPE_ACCESS_GROUP"
+        ]
+      },
       "v1ExchangeRates": {
         "type": "object",
         "properties": {
@@ -51343,6 +51447,16 @@
         },
         "description": "InvoiceServiceDiscountsSettingDetails resource definition."
       },
+      "v1InvoiceStatus": {
+        "type": "string",
+        "description": "Whether a billing group has an invoice for a month.\n\n - INVOICE_STATUS_UNSPECIFIED: Not used in responses.\n - INVOICE_STATUS_CREATED: The invoice for the month exists.\n - INVOICE_STATUS_NOT_CREATED: No invoice exists for the month.",
+        "default": "INVOICE_STATUS_UNSPECIFIED",
+        "enum": [
+          "INVOICE_STATUS_UNSPECIFIED",
+          "INVOICE_STATUS_CREATED",
+          "INVOICE_STATUS_NOT_CREATED"
+        ]
+      },
       "v1IpFilter": {
         "type": "object",
         "properties": {
@@ -51524,6 +51638,36 @@
             }
           }
         }
+      },
+      "v1ListBillingGroupExchangeRatesResponse": {
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "description": "The vendor of the request.",
+            "readOnly": true
+          },
+          "scope": {
+            "$ref": "#/components/schemas/v1ExchangeRateScope"
+          },
+          "marketRates": {
+            "type": "array",
+            "description": "For each requested month, one entry per distinct `latest_invoice_currency` of the listed\nbilling groups other than USD. Empty when every listed billing group invoices in USD.",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/v1MarketRate"
+            }
+          },
+          "billingGroups": {
+            "type": "array",
+            "description": "The billing groups the caller can see that have at least one invoice of the vendor in the\nrequested range, or in the current month or the 24 months before it.",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/v1BillingGroupExchangeRates"
+            }
+          }
+        },
+        "description": "Response message for the Cost.ListBillingGroupExchangeRates rpc."
       },
       "v1ListBillingGroupsPaginatedResponse": {
         "type": "object",
@@ -52564,6 +52708,39 @@
           }
         }
       },
+      "v1MarketRate": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "The month, in YYYY-MM format.",
+            "readOnly": true
+          },
+          "base": {
+            "type": "string",
+            "description": "ISO 4217 code of the base currency. Always \"USD\".",
+            "readOnly": true
+          },
+          "quote": {
+            "type": "string",
+            "description": "Upper-case ISO 4217 code of the quote currency, for example \"JPY\".",
+            "readOnly": true
+          },
+          "rate": {
+            "type": "number",
+            "description": "Units of `quote` per 1 `base`: the last recorded rate of the month (UTC), or the latest rate\nso far for the current month. Absent when no rate is recorded for the month.",
+            "format": "double",
+            "readOnly": true
+          },
+          "recordTime": {
+            "type": "string",
+            "description": "When `rate` was recorded. Absent when `rate` is absent.",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "description": "The market exchange rate for one month and currency pair."
+      },
       "v1Member": {
         "type": "object",
         "properties": {
@@ -52739,6 +52916,31 @@
           }
         },
         "description": "Summary of monthly cost values associated with a single Savings Plan."
+      },
+      "v1MonthlyInvoiceRate": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "The month, in YYYY-MM format.",
+            "readOnly": true
+          },
+          "invoiceStatus": {
+            "$ref": "#/components/schemas/v1InvoiceStatus"
+          },
+          "invoiceCurrency": {
+            "type": "string",
+            "description": "Upper-case ISO 4217 code of the invoice currency. Set only when the invoice exists.",
+            "readOnly": true
+          },
+          "invoiceRate": {
+            "type": "number",
+            "description": "The effective rate of the invoice: the invoice-currency amount of the vendor's usage total\ndivided by its source amount, not rounded. Exactly 1 for a USD invoice. Absent when the invoice\ndoes not exist, its usage total is 0, or the invoice item cannot be read.",
+            "format": "double",
+            "readOnly": true
+          }
+        },
+        "description": "The invoice exchange rate of one billing group for one month."
       },
       "v1MonthlyMiscFee": {
         "type": "object",
